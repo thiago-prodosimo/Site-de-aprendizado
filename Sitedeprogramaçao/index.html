@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Educativo de Programação</title>
+    <!-- Inclui o Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+            line-height: 1.6;
+            transition: background-color 0.3s ease;
+        }
+        .dark-mode {
+            background-color: #f4f4f4;
+            color: #1a202c;
+        }
+        .dark-mode .container-content {
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .dark-mode h1, .dark-mode h2, .dark-mode pre {
+            color: #333;
+        }
+        .dark-mode pre {
+            background-color: #e8e8e8;
+            border-color: #ccc;
+        }
+        .dark-mode .text-gray-300 {
+            color: #555;
+        }
+        .dark-mode .text-blue-400 {
+            color: #0078D7;
+        }
+        .dark-mode .text-blue-300 {
+            color: #0078D7;
+        }
+
+        .dark-mode #theme-toggle {
+            background-color: #1a202c;
+            color: white;
+        }
+
+        .dark-mode .back-button {
+            background-color: #1a202c;
+            color: white;
+        }
+
+        pre {
+            background-color: #2d3748;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            border: 1px solid #4a5568;
+            margin-top: 0.5rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        #message-box {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 1rem 2rem;
+            background-color: #10b981;
+            color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 1000;
+        }
+        #message-box.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <!-- Caixa de Mensagem (para substituir o alert) -->
+    <div id="message-box" class="hidden"></div>
+
+    <!-- Cabeçalho -->
+    <header class="flex justify-between items-center mb-8">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-blue-400 text-center flex-grow"></h1>
+        <button id="theme-toggle" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-full transition duration-300 shadow-md">
+            🌙 Mudar Tema
+        </button>
+    </header>
+
+    <!-- Conteúdo principal dinâmico -->
+    <div class="container-content max-w-4xl mx-auto bg-gray-800 rounded-xl shadow-lg p-8 md:p-12 space-y-8">
+        
+        <!-- Visão Geral -->
+        <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-blue-300">1. Visão Geral</h2>
+            <p id="overview-content" class="text-gray-300"></p>
+        </section>
+
+        <!-- Por que Aprender? -->
+        <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-blue-300">2. Por que aprender?</h2>
+            <p id="why-learn-content" class="text-gray-300"></p>
+        </section>
+
+        <!-- Onde usar? -->
+        <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-blue-300">3. Onde usar?</h2>
+            <p id="where-to-use-content" class="text-gray-300"></p>
+        </section>
+
+        <!-- Estrutura Básica -->
+        <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-blue-300">4. Estrutura Básica</h2>
+            <pre id="basic-structure"></pre>
+        </section>
+
+        <!-- Elementos da Linguagem -->
+        <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-blue-300">5. Elementos da Linguagem</h2>
+            <p id="elements-content" class="text-gray-300"></p>
+        </section>
+
+        <!-- Exemplo de Código -->
+        <section class="space-y-4">
+            <h2 class="text-2xl font-bold text-blue-300">6. Exemplo de Código</h2>
+            <pre id="code-example" class="text-sm md:text-base"></pre>
+        </section>
+        
+        <!-- Botão para Voltar -->
+        <div class="text-center mt-8">
+            <a href="#" onclick="window.history.back()" class="back-button bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-full transition duration-300 shadow-md">Voltar</a>
+        </div>
+    </div>
+
+    <script>
+        // Função para mostrar uma mensagem temporária
+        function showMessage(msg) {
+            const msgBox = document.getElementById('message-box');
+            msgBox.textContent = msg;
+            msgBox.classList.remove('hidden');
+            msgBox.classList.add('show');
+            setTimeout(() => {
+                msgBox.classList.remove('show');
+                setTimeout(() => {
+                    msgBox.classList.add('hidden');
+                }, 300);
+            }, 2000);
+        }
+
+        // Dados para cada linguagem.
+        const languagesData = {
+            'python': {
+                title: '📘 Introdução ao Python',
+                overview: `Python é uma linguagem de programação de alto nível, conhecida por sua sintaxe simples e clara. Criada por Guido van Rossum e lançada em 1991, ela é amplamente utilizada em diversas áreas da tecnologia. O principal objetivo do Python é tornar a programação mais acessível e eficiente. Por ser uma linguagem interpretada e multiplataforma, ela permite que os desenvolvedores escrevam menos código para realizar tarefas complexas.`,
+                whyLearn: 'Python se destaca por sua versatilidade e facilidade de uso, o que o torna uma das linguagens mais populares do mundo. Sua importância vai além da programação básica: ele é uma ferramenta poderosa em áreas estratégicas da tecnologia moderna. Por ser simples de aprender, é ideal para iniciantes, mas sua robustez permite que profissionais experientes desenvolvam aplicações complexas.',
+                whereToUse: 'Python é utilizado em uma ampla variedade de áreas, graças à sua flexibilidade e vasta coleção de bibliotecas. Ele está presente desde aplicações simples até sistemas complexos em grandes empresas e instituições de pesquisa, como: Desenvolvimento Web (Django, Flask), Ciência de Dados (Pandas, NumPy), Inteligência Artificial (TensorFlow, Keras), Automação de tarefas, Desenvolvimento de jogos (Pygame) e Internet das Coisas (IoT).',
+                basicStructure: `
+# A estrutura de um arquivo Python é uma sequência de instruções.
+# Não há necessidade de uma função 'main' ou de classes, a menos que seja um programa mais complexo.
+
+# Importar bibliotecas
+import os
+
+# Definir variáveis
+nome = "Python"
+
+# Definir funções
+def mostrar_mensagem(lang):
+    print(f"Bem-vindo ao mundo do {lang}!")
+
+# Chamar a função
+mostrar_mensagem(nome)
+`,
+                elementDetails: `Um arquivo Python é uma coleção de instruções.
+* **Variáveis**: Usadas para armazenar dados. A linguagem é de tipagem dinâmica, ou seja, você não precisa declarar o tipo.
+* **Funções** (com \`def\`): Blocos de código reutilizáveis que executam uma tarefa específica.
+* **Comentários** (com \`#\`): Usados para explicar o código e torná-lo mais legível.`,
+                codeExample: `
+# Exemplo simples de "Olá, Mundo!" em Python
+
+def hello_world():
+    print("Olá, Mundo!")
+
+hello_world()
+
+# Exemplo com variáveis
+nome = "Mundo"
+print(f"Olá, {nome}!")
+`
+            },
+            'javascript': {
+                title: '🌐 Introdução ao JavaScript',
+                overview: 'JavaScript é uma linguagem de programação que roda no lado do cliente (navegador) e no lado do servidor (com Node.js). É essencial para criar interatividade e dinamismo em páginas web, desde animações simples até aplicações complexas de página única.',
+                whyLearn: 'Seu domínio na web é inquestionável. Aprender JavaScript é fundamental para qualquer desenvolvedor web. Com frameworks modernos como React, Angular e Vue, você pode construir interfaces de usuário incríveis e escaláveis.',
+                whereToUse: 'JavaScript é a base do desenvolvimento web. É usado para: Interatividade em sites, Desenvolvimento de jogos para navegador, Aplicações de página única (SPA) com React, Angular e Vue, e Backend com Node.js.',
+                basicStructure: `
+// JavaScript pode ser colocado em um arquivo .js separado ou dentro de tags <script> no HTML.
+
+// Código simples em JavaScript
+const mensagem = "Olá, Mundo!";
+console.log(mensagem);
+
+// Função
+function exibirMensagem(msg) {
+    console.log(msg);
+}
+
+// Evento
+document.addEventListener('DOMContentLoaded', () => {
+    exibirMensagem('A página foi carregada!');
+});
+`,
+                elementDetails: `O JavaScript pode ser inserido em qualquer parte de um documento HTML.
+* **Variáveis**: Podem ser declaradas com \`var\`, \`let\` e \`const\`. Recomenda-se usar \`const\` e \`let\` para evitar problemas.
+* **Funções**: Blocos de código para executar tarefas específicas. Podem ser nomeadas ou anônimas.
+* **Eventos**: Permitem que o código responda a ações do usuário (como um clique) ou a eventos do sistema (como o carregamento da página).`,
+                codeExample: `
+// Exemplo simples de "Olá, Mundo!" em JavaScript
+
+document.addEventListener('DOMContentLoaded', () => {
+    const greeting = "Olá, Mundo!";
+    console.log(greeting);
+
+    // Manipulando o DOM
+    const body = document.body;
+    body.innerHTML += \`<p class="text-center mt-4 text-green-400">\${greeting}</p>\`;
+});
+`
+            },
+            'csharp': {
+                title: '💻 Introdução ao C#',
+                overview: 'C# (pronuncia-se "C Sharp") é uma linguagem de programação orientada a objetos, desenvolvida pela Microsoft como parte da plataforma .NET. É uma linguagem versátil usada para criar uma ampla gama de aplicações, incluindo programas de desktop, aplicações web, jogos (com Unity) e serviços em nuvem.',
+                whyLearn: 'Aprender C# oferece acesso ao vasto ecossistema .NET, que é robusto, seguro e bem documentado. É a linguagem padrão para desenvolvimento de jogos na plataforma Unity, tornando-a uma habilidade valiosa para quem se interessa por desenvolvimento de jogos.',
+                whereToUse: 'C# é a escolha perfeita para: Desenvolvimento de aplicações Windows (desktop), Jogos (é a linguagem padrão da Unity), Desenvolvimento Web (com ASP.NET Core) e Aplicações em nuvem (com Azure).',
+                basicStructure: `
+// Todo código C# deve estar dentro de uma classe, que por sua vez fica em um namespace.
+
+using System;
+
+namespace MyFirstApp
+{
+    class Program
+    {
+        // Ponto de entrada do programa
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Olá, Mundo!");
+        }
+    }
+}
+`,
+                elementDetails: `Em C#, o código é organizado em **namespaces**, que contêm **classes**.
+* **Namespace**: Ajuda a organizar o código e evitar conflitos de nomes.
+* **Classe**: O principal bloco de construção, que encapsula dados e métodos.
+* **Método \`Main()\`**: O ponto de entrada obrigatório para a execução do programa.
+* **Variáveis**: São declaradas com um tipo (como \`string\` ou \`int\`) e seu uso é rigidamente verificado.`,
+                codeExample: `
+// Exemplo simples de "Olá, Mundo!" em C#
+
+using System;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Olá, Mundo!");
+
+        // Exemplo com uma variável
+        string nome = "Usuário";
+        Console.WriteLine($"Olá, {nome}!");
+    }
+}
+`
+            },
+            'java': {
+                title: '☕ Introdução ao Java',
+                overview: 'Java é uma linguagem de programação orientada a objetos, robusta e segura, amplamente utilizada no desenvolvimento de sistemas corporativos, aplicações Android, e soluções de big data. Sua filosofia de "Escreva uma vez, execute em qualquer lugar" (Write Once, Run Anywhere - WORA) permite que o código seja executado em diversas plataformas.',
+                whyLearn: 'Java é uma das linguagens mais estabelecidas e confiáveis, com uma grande demanda no mercado de trabalho. Sua forte tipagem e segurança a tornam ideal para sistemas complexos e de missão crítica.',
+                whereToUse: 'Java é uma escolha popular para: Aplicações Android, Sistemas de larga escala em empresas, Backend de aplicações web, Aplicações de big data (como Apache Hadoop) e Dispositivos IoT (Internet das Coisas).',
+                basicStructure: `
+// Todo código Java deve estar contido em uma classe. O nome do arquivo deve ser igual ao nome da classe.
+
+// Arquivo: MyFirstProgram.java
+class MyFirstProgram {
+    public static void main(String[] args) {
+        // Ponto de entrada do programa
+        System.out.println("Olá, Mundo!");
+    }
+}
+`,
+                elementDetails: `A base do Java é a **orientação a objetos**.
+* **Classe**: A classe é o molde para criar objetos. O nome do arquivo deve ser igual ao da classe principal.
+* **Método \`main()\`**: O ponto de entrada para a execução de um programa Java, declarado como \`public static void main(String[] args)\`.
+* **Variáveis**: Devem ser declaradas com um tipo de dado específico (ex: \`int\`, \`String\`).`,
+                codeExample: `
+// Exemplo simples de "Olá, Mundo!" em Java
+
+class HelloWorld {
+    public static void main(String[] args) {
+        // Imprime a mensagem no console
+        System.out.println("Olá, Mundo!");
+
+        // Exemplo com uma variável
+        String nome = "Usuário";
+        System.out.println("Olá, " + nome + "!");
+    }
+}
+`
+            },
+        };
+
+        // Função para renderizar a página com base na URL
+        function renderPage() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const lang = urlParams.get('lang');
+            const langData = languagesData[lang];
+
+            if (langData) {
+                document.getElementById('language-title').textContent = langData.title;
+                document.getElementById('overview-content').textContent = langData.overview;
+                document.getElementById('why-learn-content').textContent = langData.whyLearn;
+                document.getElementById('where-to-use-content').textContent = langData.whereToUse;
+                document.getElementById('basic-structure').textContent = langData.basicStructure;
+                document.getElementById('elements-content').textContent = langData.elementDetails;
+                document.getElementById('code-example').textContent = langData.codeExample;
+            } else {
+                document.getElementById('language-title').textContent = "Linguagem não encontrada";
+                document.getElementById('overview-content').textContent = "O conteúdo para esta linguagem ainda não foi adicionado. Por favor, volte mais tarde ou verifique o link.";
+                document.getElementById('why-learn-content').textContent = "";
+                document.getElementById('where-to-use-content').textContent = "";
+                document.getElementById('basic-structure').textContent = "";
+                document.getElementById('elements-content').textContent = "";
+                document.getElementById('code-example').textContent = "";
+            }
+        }
+
+        // Adiciona a funcionalidade de alternar o tema
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                themeToggle.textContent = '☀️ Modo Claro';
+            } else {
+                themeToggle.textContent = '🌙 Modo Escuro';
+            }
+        });
+
+        // Chama a função para renderizar a página quando o documento estiver pronto
+        document.addEventListener('DOMContentLoaded', renderPage);
+    </script>
+</body>
+</html>
